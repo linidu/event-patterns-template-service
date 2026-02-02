@@ -59,6 +59,41 @@ These map to spring.datasource.* in application.properties. jOOQ dialect is Post
   - http://localhost:8080/swagger-ui.html
   - or http://localhost:8080/swagger-ui/index.html
 
+## EMAIL NOTIFICATIONS
+
+- This service can send email notifications on certain events.
+- Configuration properties (in application.properties or env vars):
+  - email.notifications.enabled (default: false)
+  - email.notifications.smtp.host
+  - email.notifications.smtp.port
+  - email.notifications.smtp.username
+  - email.notifications.smtp.password
+  - email.notifications.from.address
+  - email.notifications.to.addresses (comma-separated)
+- When enabled, the service sends emails using the configured SMTP server.
+- Email content and triggers are defined in the service layer.
+- Ensure SMTP settings are correct to avoid delivery issues.
+- Refer to the service code for specific events that trigger email notifications.
+- Make sure to monitor email sending logs for troubleshooting.
+- Email notifications enhance user engagement and keep stakeholders informed about important events.
+- Test email functionality in a development environment before enabling in production.
+
+## KAFKA integration
+
+- Event service produce messages to a Kafka topic on certain events. (run locally we use test data)
+- Configuration properties (in application.properties or env vars):
+  - kafka.producer.enabled (default: false)
+  - kafka.bootstrap.servers
+  - kafka.topic.name
+  - kafka.producer.acks
+- EventPatternListener that handles Kafka messages and trigger notifications.(topic: rule_event_patterns)
+- When enabled, the service sends messages to the configured Kafka topic using the specified bootstrap servers.
+- Message content and triggers are defined in the service layer.
+- Ensure Kafka settings are correct to avoid delivery issues.
+- Refer to the service code for specific events that trigger Kafka messages.
+- Make sure to monitor Kafka producer logs for troubleshooting.
+- Kafka integration enables real-time data streaming and event-driven architecture.
+
 
 ## SQL externalization (queries.conf)
 
