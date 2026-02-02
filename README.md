@@ -59,7 +59,7 @@ These map to spring.datasource.* in application.properties. jOOQ dialect is Post
   - http://localhost:8080/swagger-ui.html
   - or http://localhost:8080/swagger-ui/index.html
 
-## EMAIL NOTIFICATIONS
+## EMAIL Notifications
 
 - This service can send email notifications on certain events.
 - Configuration properties (in application.properties or env vars):
