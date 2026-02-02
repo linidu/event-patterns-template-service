@@ -1,0 +1,441 @@
+openapi: 3.0.3
+info:
+  title: '${project.artifactId}'
+  version: '${project.version}'
+servers:
+  - url: /
+    description: Local development server
+  - url: https://r3m.phase3.nexala.trimble-rail.com
+    description: QA Server
+paths:
+  /api/{realm}/event-pattern-templates:
+    post:
+      x-security-scopes:
+        - manage-events
+      tags:
+        - event-pattern-templates
+      operationId: createEventPatternTemplate
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+      summary: Create a new Event Pattern Template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPatternTemplateRequest'
+      responses:
+        '201':
+          description: Successfully created
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "1"
+        '422':
+          description: Validation or JSON parse error
+        '500':
+          description: Internal server error
+
+    get:
+      summary: Search Event Pattern Templates
+      x-security-scopes:
+        - standard
+      tags:
+        - event-pattern-templates
+      operationId: getAllEventPatternTemplates
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - in: query
+          name: searchBy
+          schema:
+            type: string
+          required: false
+          description: Filter by template title
+        - in: query
+          name: fleetName
+          schema:
+            type: array
+            items:
+              type: string
+          required: false
+          description: Filter by fleet names
+          explode: true
+        - in: query
+          name: groupBy
+          schema:
+            type: array
+            items:
+              type: string
+          required: false
+          description: Filter by groupBy options
+          explode: true
+        - in: query
+          name: published
+          schema:
+            type: array
+            items:
+              type: boolean
+          required: false
+          description: Filter by published status
+          explode: true
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+          description: Page index (1-based). First page is 1.
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            minimum: 1
+          required: false
+          description: Page size
+        - name: sortBy
+          description: "Sort by column"
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EventPatternsSortBy'
+        - name: sortOrder
+          in: query
+          description: "Sort Order: ASC, DESC"
+          required: false
+          schema:
+            $ref: '#/components/schemas/SortOrder'
+      responses:
+        '200':
+          description: Paginated list of Event Pattern Templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventPatternTemplateResponse'
+        '500':
+          description: Internal server error
+
+  /api/{realm}/event-pattern-templates/{eventPatternName}/unpublish:
+    post:
+      x-security-scopes:
+        - manage-events
+      tags:
+        - event-pattern-templates
+      operationId: unpublishEventPatternTemplate
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - $ref: '#/components/parameters/EventPatternName'
+      summary: Unpublish Event Pattern Template
+      responses:
+        '202':
+          description: Successfully unpublished
+        '400':
+          description: Bad request.
+        '500':
+          description: Internal server error
+
+
+  /api/{realm}/event-pattern-templates/{id}:
+    get:
+      summary: Get Event Pattern Template by ID
+      x-security-scopes:
+        - standard
+      operationId: getEventPatternTemplatesById
+      tags:
+        - event-pattern-templates
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - in: path
+          name: id
+          schema:
+            type: integer
+            format: int64
+          required: true
+          description: Template ID
+      responses:
+        '200':
+          description: Found template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventPatternTemplateResponse'
+        '404':
+          description: Template not found
+        '500':
+          description: Internal server error
+
+    put:
+      x-security-scopes:
+        - manage-events
+      tags:
+        - event-pattern-templates
+      operationId: updateEventPatternTemplate
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - in: path
+          name: id
+          schema:
+            type: integer
+            format: int64
+          required: true
+          description: Template ID
+      summary: Update an existing Event Pattern Template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPatternTemplateRequest'
+      responses:
+        '200':
+          description: Successfully updated
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "1"
+        '404':
+          description: Template not found
+        '422':
+          description: Validation or JSON parse error
+        '500':
+          description: Internal server error
+
+  /api/{realm}/event-pattern-templates/group-by:
+    get:
+      summary: Get group by options (optionally filter by name)
+      x-security-scopes:
+        - standard
+      tags:
+        - group-by
+      operationId: getGroupByOptions
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - in: query
+          name: name
+          schema:
+            type: string
+          required: false
+          description: Optional group by name to filter a single option
+      responses:
+        '200':
+          description: List of group by options (single element if name provided)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupBy'
+        '404':
+          description: Group by option not found (when name is provided and no match)
+        '500':
+          description: Internal server error
+
+  /api/{realm}/event-pattern-templates/rules/xml:
+    get:
+      summary: Get Event Pattern XML file for creating rules in Rule Engine
+      x-security-scopes:
+        - standard
+      operationId: getXMLRulesByGroup
+      tags:
+        - event-pattern-templates
+      parameters:
+        - $ref: '#/components/parameters/Realm'
+        - in: query
+          name: groupBy
+          schema:
+            type: string
+            enum:
+              - location
+              - asset
+              - milepost
+          required: true
+        - in: query
+          name: fleets
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: A list of rules
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/XMLRules'
+        '400':
+          $ref: '#/components/responses/400'
+        '500':
+          $ref: '#/components/responses/500'
+
+
+components:
+  parameters:
+    Realm:
+      name: realm
+      description: 'The keycloak realm associated with the consumer.'
+      in: path
+      required: true
+      schema:
+        type: string
+    EventPatternName:
+      name: eventPatternName
+      description: 'The name of the event pattern.'
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    EventPatternTemplateRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        rationale:
+          type: string
+        groupBy:
+          type: string
+        threshold:
+          type: integer
+        duration:
+          type: integer
+        published:
+          type: boolean
+        createdTime:
+          type: string
+          format: date-time
+        lastUpdatedTime:
+          type: string
+          format: date-time
+        emailTemplateId:
+          type: integer
+          format: int64
+        emailTemplateName:
+          type: string
+        eventPatternFleets:
+          type: array
+          items:
+            type: string
+          description: Array of fleet identifiers as strings (e.g., ["201"]).
+        eventPatternConsistNumbers:
+          type: array
+          items:
+            type: string
+          description: Array of Consist Numbers.
+        eventPatternUnitNumbers:
+          type: array
+          items:
+            type: string
+          description: Array of Unit Numbers.
+        eventPatternVehicleNumbers:
+          type: array
+          items:
+            type: string
+          description: Array of Vehicle Numbers.
+        eventPatternLocoNumbers:
+          type: array
+          items:
+            type: string
+          description: Array of Loco Numbers.
+        eventPatternStockGroups:
+          type: array
+          items:
+            type: string
+          description: Array of Asset Groups.
+        eventPatternCategories:
+          type: array
+          items:
+            type: string
+          description: Array of Categories.
+        eventPatternPriorities:
+          type: array
+          items:
+            type: string
+          description: Array of Priorities.
+        eventPatternEventTemplates:
+          type: array
+          items:
+            type: string
+          description: Array of Event Templates.
+        eventPatternLocations:
+          type: array
+          items:
+            type: string
+          description: Array of Locations.
+        eventPatternMileposts:
+          type: array
+          items:
+            type: string
+          description: Array of Mileposts.
+      required:
+        - title
+        - groupBy
+        - threshold
+        - duration
+        - rationale
+
+    EventPatternTemplateResponse:
+      allOf:
+        - $ref: '#/components/schemas/EventPatternTemplateRequest'
+        - type: object
+
+    PaginatedEventPatternTemplateResponse:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/EventPatternTemplateResponse'
+            totalNumber:
+              type: integer
+            totalPages:
+              type: integer
+              description: page index
+            size:
+              type: integer
+            page:
+              type: integer
+            sort:
+              type: object
+              additionalProperties: true
+
+    GroupBy:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+        - id
+        - name
+
+    EventPatternsSortBy:
+      type: string
+      enum:
+        - id
+        - title
+        - rationale
+        - threshold
+        - duration
+        - groupby
+        - emailtemplatename
+        - published
+        - createdtime
+
+    SortOrder:
+      type: string
+      enum:
+        - ASC
+        - DESC
+
+    XMLRules:
+      type: object

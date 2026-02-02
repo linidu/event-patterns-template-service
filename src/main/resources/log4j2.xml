@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+  <Appenders>
+    <Console name="Console" target="SYSTEM_OUT">
+      <PatternLayout pattern="[%d{yyyy-MM-dd HH:mm:ss}] %-5p [%c{1}] - %m%n"/>
+    </Console>
+    <Console name="JSON" target="SYSTEM_OUT">
+      <JsonLayout complete="false" compact="true" eventEol="true" includeTimeMillis="true"
+        stacktraceAsString="true"/>
+    </Console>
+  </Appenders>
+  <Loggers>
+    <Root level="${env:LOG_LEVEL:-DEBUG}">
+      <AppenderRef ref="${env:LOG_FORMAT:-Console}"/>
+    </Root>
+
+    <!--Ensures that only WARN level or higher (WARN, ERROR, FATAL) logs are captured for below packages-->
+    <Logger name="org.apache.http" level="ERROR"/>
+    <Logger name="org.springframework.aop" level="ERROR"/>
+    <Logger name="org.springframework.kafka" level="ERROR"/>
+    <Logger name="org.apache.fury" level="ERROR"/>
+    <Logger name="org.apache.kafka" level="ERROR"/>
+    <Logger name="io.confluent.kafka.serializers" level="ERROR"/>
+    <!-- Only display DEBUG logs on the Console -->
+    <Logger name="org.jooq.Constants" level="WARN">
+      <AppenderRef ref="${env:LOG_FORMAT:-Console}"/>
+    </Logger>
+    <Logger name="com.zaxxer.hikari" level="WARN">
+      <AppenderRef ref="${env:LOG_FORMAT:-Console}"/>
+    </Logger>
+  </Loggers>
+</Configuration>
